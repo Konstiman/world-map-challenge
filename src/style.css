@@ -342,7 +342,7 @@ button.inline-clear {
 #flag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
 .flag-card { position: relative; display: flex; flex-direction: column; gap: .75rem; min-width: 0; margin: 0; padding: 1rem; background: #fff; border: 2px solid #d6e3f0; border-radius: 12px; }
 .flag-card .flag-number { position: absolute; top: .5rem; left: .65rem; font-size: .75rem; line-height: 1.2; color: #52677c; }
-.flag-card .flag { align-self: center; max-width: 100%; height: 90px; max-height: 90px; margin: .5rem 0; object-fit: contain; border: 0; }
+.flag-card .flag { align-self: center; max-width: 100%; height: 90px; max-height: 90px; margin: .5rem 0; object-fit: contain; }
 .flag-card input { width: 100%; min-width: 0; padding: .6rem; font: inherit; border: 1px solid #888; border-radius: 6px; }
 .flag-card-actions { display: flex; gap: .5rem; }
 .flag-state { margin: 0; color: #52677c; overflow-wrap: anywhere; }
