@@ -28,11 +28,11 @@ Learning progress is saved in your browser. Use the same browser and local addre
 ## Game modes
 
 - **Name the Countries** preserves the original free-order map challenge, saved answers, typo tolerance and evaluation.
-- **Name the Capitals** shows the country and its flag, with capital locations marked on the map. Enter a capital name.
-- **Match the Flag** shows the country and its capitals. Choose the correct flag from four randomly shuffled options. In both flag modes, the three distractors are sampled from the country's ten geographically nearest countries (using great-circle distances between the main landmass centers). These neighbor lists are calculated once when the map loads, not on each question. Previously saved challenge choices remain visible.
-- **Learn: Country names, Capitals, Flags** use zoomed map cards, hiding the information being learned. Country and capital answers are typed; flags use four choices. Country and flag learning also hide capital names and capital map markers, even after revealing the answer. Country-name learning also hides the flag.
+- **Name the Capitals** shows the country, with capital locations marked on the map, but no flag. Enter the capital names.
+- **Name the Flags** hides the map and shows a shuffled grid of flags with subtle corner numbers. Type and save country names in any order. Answered cards are highlighted; **All**, **Unanswered**, and **Answered** filters include counts. Answers can be revised or cleared before evaluation; afterward, cards show the correct country and are read-only. Each new challenge reshuffles the flags. Typed answers are saved separately from the previous multiple-choice flag challenge.
+- **Learn: Country names, Capitals** use zoomed map cards without flags. **Learn: Flags** hides the map and shows only a flag; type its country name. All learning modes accept typed answers with aliases and typo tolerance. Country and flag learning hide capital names and capital map markers, even after revealing the answer.
 
-All challenges let you browse the map freely and select countries in any order. Save or revise answers, clear them with the inline **×**, or select another country; press **Evaluate** when ready. Answers are saved separately for each challenge in this browser. Capital markers appear for the selected country; hover shows country names before evaluation and reveals capitals afterward. Flag selections can be revised before evaluation.
+Map challenges let you browse the map freely and select countries in any order. Save or revise answers, clear them with the inline **×**, or select another country; press **Evaluate** when ready. Answers are saved separately for each challenge in this browser. Capital markers appear for the selected country; hover shows country names before evaluation and reveals capitals afterward.
 
 Automatic jumps zoom in further for tiny countries such as San Marino, so the selected country remains visible after leaving a larger one.
 
@@ -46,10 +46,10 @@ Learning decks are independent and saved in this browser:
 
 - Learning progress is shown in the header; **Learning settings** is in the header actions (the hamburger menu on mobile). It contains continent checkboxes, a progress overview, and **Reset learning**. Cards use input placeholders instead of duplicate text prompts, and hide **Check answer** after submission.
 - Each learning mode remembers its own continent selection, with all six continents selected by default. Changes save immediately. Unchecking a continent hides its cards without deleting progress; rechecking it resumes its existing schedule. Selecting none pauses the deck and shows instructions for choosing continents.
-- The progress overview shows new, due, scheduled, and too-easy cards for the selected continents, plus the number reviewed at least once. Header counts, completion dates, and **Start the next day now** also respect the selection. Flag distractors keep their existing nearest-country selection.
+- The progress overview shows new, due, scheduled, and too-easy cards for the selected continents, plus the number reviewed at least once. Header counts, completion dates, and **Start the next day now** also respect the selection.
 - Countries have one geographic continent: North America includes Central America and the Caribbean; Russia is grouped with Europe, and Türkiye, Cyprus, Kazakhstan, Armenia, Azerbaijan, and Georgia with Asia. Antarctica has no cards.
-- Country-name learning uses a shorter **Check** button, with **Don't know** beside it.
-- Each learning session starts with a random eligible country, then favors the geographically nearest country within the same review priority. Due reviews still precede new cards, and missed-card repetition keeps its existing spacing.
+- All learning modes use a shorter **Check** button, with **Don't know** beside it. On mobile, all learning modes have a full-width answer field above these buttons, and flags scale down on short screens. The flag challenge uses compact rows with the flag beside its answer field and touch-sized controls.
+- Each learning session starts with a random eligible country, then favors the geographically nearest country within the same review priority, except flags, which retain shuffled order to avoid geographic hints. Due reviews still precede new cards, and missed-card repetition keeps its existing spacing.
 - Learning modes offer **Don't know** to reveal the answer with neutral feedback and count it as a miss. Learning cards then repeat.
 - Missed cards reset their streak and return after four other answers. If no other cards are available, they repeat immediately.
 - Correct answers schedule reviews after 1, 3, 7, 14, then 30 calendar days (subsequent successes remain at 30 days), always at 04:00 local time. A learning day runs from 04:00 to 04:00, including across daylight-saving changes. Existing future review times are moved to the next 04:00 boundary.

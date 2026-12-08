@@ -133,10 +133,13 @@ Object.assign(STRINGS.en, {
   noContinentsHelp: 'Open Learning settings and select at least one continent to start learning.',
   learningSettingsError: 'Could not read or save learning settings. Choose your continents again to retry. Changes may not survive a reload.',
   challenges: 'Challenges', learn: 'Learn',
-  challengeCountries: 'Name the Countries', challengeCapitals: 'Name the Capitals', challengeFlags: 'Match the Flag',
+  challengeCountries: 'Name the Countries', challengeCapitals: 'Name the Capitals', challengeFlags: 'Name the Flags',
+  flagsAll: 'All', flagsUnanswered: 'Unanswered', flagsAnswered: 'Answered', flagsFilter: 'Filter flags',
+  showFlags: 'Show flags',
+  flagsHelp: 'Name the shuffled flags in any order. Save each answer; use the filters to find unanswered flags. Evaluate when ready.',
   learnCountries: 'Country names', learnCapitals: 'Capitals', learnFlags: 'Flags',
   checkAnswer: 'Check answer', checkAnswerShort: 'Check', dontKnow: "Don't know", tooEasy: 'Too easy', nextCard: 'Next card', resetLearning: 'Reset learning',
-  countryLabel: 'Country: {name}', capitalLabel: 'Capital: {name}', flagOption: 'Flag option {n}',
+  countryLabel: 'Country: {name}', capitalLabel: 'Capital: {name}', flagOption: 'Flag {n}',
   countryPrompt: 'Which country is highlighted?', capitalPrompt: 'What is the capital?',
   allCapitalsPlaceholder: 'What are the capitals? Name them all.',
   wrongCountry: 'Not quite. Country: {answer}', wrongCapital: 'Not quite. Capital: {answer}',
@@ -163,7 +166,7 @@ Object.assign(STRINGS.en, {
   flagError: 'A flag could not be loaded. Reload the page to try again.',
   retryLoad: 'Retry loading',
   challengeHelp: 'Explore the map and select any country. Save or revise answers in any order, then press Evaluate.',
-  cardHelp: 'Answer for the highlighted country, then continue to the next card. Capital dots show the capital locations. Flags have four choices.',
+  cardHelp: 'Type the name for the highlighted country or the displayed flag, then continue to the next card. Capital dots show the capital locations.',
   scheduleHelp: 'Learning: missed cards return after a few other cards. Correct cards return after 1, 3, 7, 14, then 30 days. “Too easy” excludes a card until you reset that deck. Progress is saved in this browser.',
 });
 Object.assign(STRINGS.de, {
@@ -182,6 +185,9 @@ Object.assign(STRINGS.de, {
   learningSettingsError: 'Lerneinstellungen konnten nicht gelesen oder gespeichert werden. Wähle die Kontinente erneut. Änderungen gehen beim Neuladen möglicherweise verloren.',
   challenges: 'Herausforderungen', learn: 'Lernen',
   challengeCountries: 'Länder benennen', challengeCapitals: 'Hauptstädte benennen', challengeFlags: 'Flaggen zuordnen',
+  flagsAll: 'Alle', flagsUnanswered: 'Unbeantwortet', flagsAnswered: 'Beantwortet', flagsFilter: 'Flaggen filtern',
+  showFlags: 'Flaggen anzeigen',
+  flagsHelp: 'Benenne die zufällig gemischten Flaggen in beliebiger Reihenfolge. Speichere jede Antwort. Die Filter zeigen unbeantwortete Flaggen. Zum Schluss: Auswerten.',
   learnCountries: 'Ländernamen', learnCapitals: 'Hauptstädte', learnFlags: 'Flaggen',
   checkAnswer: 'Antwort prüfen', checkAnswerShort: 'Prüfen', dontKnow: 'Weiß ich nicht', tooEasy: 'Zu einfach', nextCard: 'Nächste Karte', resetLearning: 'Lernfortschritt zurücksetzen',
   countryLabel: 'Land: {name}', capitalLabel: 'Hauptstadt: {name}', flagOption: 'Flagge {n}',
@@ -211,7 +217,7 @@ Object.assign(STRINGS.de, {
   flagError: 'Eine Flagge konnte nicht geladen werden. Lade die Seite erneut.',
   retryLoad: 'Erneut laden',
   challengeHelp: 'Erkunde die Karte und wähle ein Land. Speichere oder ändere Antworten in beliebiger Reihenfolge und drücke dann Auswerten.',
-  cardHelp: 'Antworte für das markierte Land und gehe zur nächsten Karte. Punkte markieren die Hauptstädte. Bei Flaggen gibt es vier Optionen.',
+  cardHelp: 'Gib den Namen für das markierte Land oder die angezeigte Flagge ein und gehe zur nächsten Karte. Punkte markieren die Hauptstädte.',
   scheduleHelp: 'Lernen: Falsche Antworten werden nach einigen Karten wiederholt, richtige nach 1, 3, 7, 14 und dann 30 Tagen. „Zu einfach“ entfernt die Karte bis zum Zurücksetzen. Der Fortschritt wird in diesem Browser gespeichert.',
 });
 Object.assign(STRINGS.cs, {
@@ -230,6 +236,9 @@ Object.assign(STRINGS.cs, {
   learningSettingsError: 'Nastavení učení nelze přečíst nebo uložit. Zkus znovu vybrat kontinenty. Po obnovení stránky mohou být změny ztraceny.',
   challenges: 'Výzvy', learn: 'Učení',
   challengeCountries: 'Pojmenuj státy', challengeCapitals: 'Pojmenuj hlavní města', challengeFlags: 'Poznej vlajku',
+  flagsAll: 'Všechny', flagsUnanswered: 'Bez odpovědi', flagsAnswered: 'Zodpovězené', flagsFilter: 'Filtrovat vlajky',
+  showFlags: 'Zobrazit vlajky',
+  flagsHelp: 'Pojmenuj náhodně seřazené vlajky v libovolném pořadí. Každou odpověď ulož. Filtry ti pomohou najít nezodpovězené vlajky. Nakonec stiskni Vyhodnotit.',
   learnCountries: 'Názvy států', learnCapitals: 'Hlavní města', learnFlags: 'Vlajky',
   checkAnswer: 'Ověřit odpověď', checkAnswerShort: 'Ověřit', dontKnow: 'Nevím', tooEasy: 'Příliš snadné', nextCard: 'Další karta', resetLearning: 'Obnovit učení',
   countryLabel: 'Stát: {name}', capitalLabel: 'Hlavní město: {name}', flagOption: 'Vlajka {n}',
@@ -259,7 +268,7 @@ Object.assign(STRINGS.cs, {
   flagError: 'Vlajku se nepodařilo načíst. Zkus obnovit stránku.',
   retryLoad: 'Načíst znovu',
   challengeHelp: 'Prozkoumej mapu a vyber libovolný stát. Odpovědi ukládej nebo měň v libovolném pořadí a nakonec stiskni Vyhodnotit.',
-  cardHelp: 'Odpověz pro zvýrazněný stát a pokračuj na další kartu. Body ukazují polohu hlavních měst. U vlajek vybíráš ze čtyř možností.',
+  cardHelp: 'Napiš název pro zvýrazněný stát nebo zobrazenou vlajku a pokračuj na další kartu. Body ukazují polohu hlavních měst.',
   scheduleHelp: 'Učení: chybné odpovědi se opakují po několika kartách, správné po 1, 3, 7, 14 a pak 30 dnech. „Příliš snadné“ vyřadí kartu až do obnovení balíčku. Postup se ukládá v tomto prohlížeči.',
 });
 

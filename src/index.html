@@ -29,7 +29,7 @@
   <meta name="twitter:image" content="https://map.jankonstant.com/og-image.png">
   <meta name="twitter:image:alt" content="World Map Challenge – a world map with some countries highlighted">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?version=10">
+  <link rel="stylesheet" href="style.css?version=15">
 </head>
 
 <body>
@@ -56,6 +56,19 @@
 
   <svg id="map" role="img" aria-label="World map"></svg>
 
+  <section id="flag-board" aria-labelledby="flag-board-title" hidden>
+    <div class="flag-toolbar">
+      <h2 id="flag-board-title" data-i18n="challengeFlags">Name the Flags</h2>
+      <p data-i18n="flagsHelp"></p>
+      <div class="flag-filters" role="group" data-i18n-title="flagsFilter">
+        <button type="button" data-flag-filter="all"></button>
+        <button type="button" data-flag-filter="unanswered"></button>
+        <button type="button" data-flag-filter="answered"></button>
+      </div>
+    </div>
+    <div id="flag-grid"></div>
+  </section>
+
   <p id="notice" role="alert" hidden></p>
 
   <section id="study-card" aria-labelledby="mode-title" hidden>
@@ -72,10 +85,6 @@
       </span>
       <button type="submit" class="primary" data-i18n="checkAnswer">Check answer</button>
     </form>
-    <div class="flag-choice-row">
-      <div id="flag-options" hidden></div>
-      <button type="button" id="clear-flag" class="inline-clear" data-i18n-title="clear" hidden>&times;</button>
-    </div>
     <div class="card-result">
       <div id="card-feedback" role="status" aria-live="polite"></div>
       <div class="card-actions">
@@ -125,7 +134,7 @@
           <h3 id="challenges-title"><span aria-hidden="true">🏆</span> <span data-i18n="challenges">Challenges</span></h3>
           <button data-mode="challenge-countries" autofocus disabled><span class="mode-icon" aria-hidden="true">🗺️</span><span data-i18n="challengeCountries">Name the Countries</span></button>
           <button data-mode="challenge-capitals" disabled><span class="mode-icon" aria-hidden="true">📍</span><span data-i18n="challengeCapitals">Name the Capitals</span></button>
-          <button data-mode="challenge-flags" disabled><span class="mode-icon" aria-hidden="true">🚩</span><span data-i18n="challengeFlags">Match the Flag</span></button>
+          <button data-mode="challenge-flags" disabled><span class="mode-icon" aria-hidden="true">🚩</span><span data-i18n="challengeFlags">Name the Flags</span></button>
         </section>
         <section aria-labelledby="learn-title">
           <h3 id="learn-title"><span aria-hidden="true">📚</span> <span data-i18n="learn">Learn</span></h3>
@@ -218,7 +227,7 @@
     </form>
   </dialog>
 
-  <script src="bootstrap.js?version=7"></script>
+  <script src="bootstrap.js?version=11"></script>
 </body>
 
 </html>

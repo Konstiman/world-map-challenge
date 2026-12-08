@@ -33,9 +33,9 @@
   Promise.all([
     loadScript('https://cdn.jsdelivr.net/npm/d3@7'),
     loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3'),
-    import('./i18n.js?version=7').then(module => { translate = module.t; }),
+    import('./i18n.js?version=11').then(module => { translate = module.t; }),
   ])
-    .then(() => import('./app.js?version=7'))
+    .then(() => import('./app.js?version=11'))
     .then(module => module.ready)
     .then(() => {
       clearTimeout(timer);

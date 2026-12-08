@@ -1,14 +1,14 @@
-import { LANG, t, setLanguage } from './i18n.js?version=7';
+import { LANG, t, setLanguage } from './i18n.js?version=11';
 import {
   init, localize, countries, isCorrect, showChallenge, showCard,
   saveChallengeAnswer, clearChallengeAnswer, countryDistance,
-} from './game.js?version=7';
-import { allCapitalsAreCorrect } from './answers.js?version=7';
+} from './game.js?version=11';
+import { allCapitalsAreCorrect } from './answers.js?version=11';
 import {
   nextCard, review, validateProgress, nextReviewTime, alignReviewTime, startNextDay,
   CONTINENTS, learningCountries, learningSummary, validateLearningSettings,
-} from './learning.js?version=7';
-import { shuffled, flagChoices } from './flags.js?version=7';
+} from './learning.js?version=11';
+import { shuffled } from './flags.js?version=11';
 
 const STORAGE_KEY = 'world-map-learning-v1';
 const LANGUAGE_KEY = 'world-map-language-v1';
@@ -20,7 +20,6 @@ const status = document.getElementById('status');
 const info = document.getElementById('country-info');
 const answerForm = document.getElementById('card-answer');
 const guess = document.getElementById('card-guess');
-const options = document.getElementById('flag-options');
 const feedback = document.getElementById('card-feedback');
 const next = document.getElementById('next-card');
 const easy = document.getElementById('too-easy');
@@ -30,7 +29,6 @@ const settingsButton = document.getElementById('learning-settings-button');
 const settingsDialog = document.getElementById('learning-settings');
 const continentOptions = document.getElementById('continent-options');
 const clearAnswer = document.getElementById('clear-answer');
-const clearFlag = document.getElementById('clear-flag');
 const headerOptions = document.getElementById('header-options');
 const headerActions = document.getElementById('header-actions');
 const completion = document.getElementById('learning-complete');
@@ -197,39 +195,19 @@ function line(key, name) {
 
 function showInfo(reveal = false) {
   info.replaceChildren();
+  if (subject() === 'flags') {
+    info.append(flag(current, t('learnFlags')));
+    return;
+  }
   if (subject() !== 'countries' || (reveal && !isLearning())) line('countryLabel', current.display);
   if ((!isLearning() && subject() !== 'capitals') || (subject() === 'capitals' && reveal)) {
     line('capitalLabel', current.capitalDisplay.join(' / '));
-  }
-  if (!(isLearning() && subject() === 'countries') && (subject() !== 'flags' || reveal)) {
-    info.append(flag(current, t('learnFlags')));
   }
 }
 
 function updateProgress() {
   const el = document.getElementById('card-progress');
   el.textContent = t('learnProgress', learningSummary(selectedCountries(), deck()));
-}
-
-function showFlagOptions(saved = '', evaluated = false) {
-  options.replaceChildren();
-  const chosen = countries.find(c => c.key === saved);
-  for (const [i, country] of flagChoices(current, chosen).entries()) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.key = country.key;
-    button.setAttribute('aria-pressed', String(country.key === saved));
-    button.disabled = evaluated;
-    button.append(flag(country, t('flagOption', { n: i + 1 })));
-    if (country.key === saved) button.classList.add('selected-answer');
-    if (evaluated && country === current) button.classList.add('right-answer');
-    else if (evaluated && country.key === saved) button.classList.add('wrong-answer');
-    button.addEventListener('click', () => {
-      if (isLearning()) rate(country === current ? 'correct' : 'wrong', button);
-      else saveChallengeAnswer(country.key);
-    });
-    options.append(button);
-  }
 }
 
 function showChallengeEditor(country, saved, evaluated) {
@@ -245,13 +223,11 @@ function showChallengeEditor(country, saved, evaluated) {
   next.hidden = true;
   easy.hidden = true;
   dontKnow.hidden = true;
-  clearFlag.hidden = evaluated || subject() !== 'flags' || !saved;
-  answerForm.hidden = subject() === 'flags';
-  options.hidden = subject() !== 'flags';
+  answerForm.hidden = false;
   showInfo(evaluated);
   const prompt = document.getElementById('card-prompt');
-  prompt.hidden = subject() === 'capitals';
-  prompt.textContent = subject() === 'flags' ? t('flagPrompt') : '';
+  prompt.hidden = true;
+  prompt.textContent = '';
   for (const el of answerForm.elements) el.disabled = evaluated;
   answerForm.querySelector('[type="submit"]').hidden = evaluated;
   guess.placeholder = t(current.capitals.length > 1 ? 'allCapitalsPlaceholder' : 'capitalPlaceholder');
@@ -259,32 +235,27 @@ function showChallengeEditor(country, saved, evaluated) {
   guess.value = saved;
   updateClearControl();
   if (evaluated) {
-    const valid = subject() === 'flags' ? saved === current.key : allCapitalsAreCorrect(current, saved, countries);
+    const valid = allCapitalsAreCorrect(current, saved, countries);
     feedback.textContent = !saved ? t('notNamed') : valid ? t('answerCorrect') : wrongAnswer();
     feedback.className = !saved ? '' : valid ? 'correct' : 'wrong';
   }
-  if (subject() === 'flags') {
-    showFlagOptions(saved, evaluated);
-    if (!evaluated) options.firstElementChild.focus({ preventScroll: true });
-  } else if (!evaluated) {
+  if (!evaluated) {
     guess.focus({ preventScroll: true });
     guess.select();
   }
 }
 
 function updateClearControl() {
-  clearAnswer.hidden = isLearning() || challengeEvaluated || !guess.value || subject() === 'flags';
+  clearAnswer.hidden = isLearning() || challengeEvaluated || !guess.value;
 }
 
 function wrongAnswer(revealOnly = false) {
   if (revealOnly) {
-    if (subject() === 'flags') return t('flagRevealed', { country: current.display });
     return t('answerRevealed', {
-      answer: subject() === 'countries' ? current.display : current.capitalDisplay.join(', '),
+      answer: subject() !== 'capitals' ? current.display : current.capitalDisplay.join(', '),
     });
   }
-  if (subject() === 'flags') return t('wrongFlag', { country: current.display });
-  if (subject() === 'countries') return t('wrongCountry', { answer: current.display });
+  if (subject() !== 'capitals') return t('wrongCountry', { answer: current.display });
   return t(current.capitals.length > 1 ? 'wrongCapitals' : 'wrongCapital', {
     answer: current.capitalDisplay.join(', '),
   });
@@ -327,7 +298,7 @@ function advance() {
   clearTimeout(reviewTimer);
   const now = Date.now();
   const lastKey = current?.key;
-  const key = nextCard(order, deck(), turn, now, lastKey, countryDistance);
+  const key = nextCard(order, deck(), turn, now, lastKey, subject() === 'flags' ? undefined : countryDistance);
   current = countries.find(c => c.key === key) || null;
   answered = false;
   panel.scrollTop = 0;
@@ -341,11 +312,8 @@ function advance() {
   dontKnow.hidden = !current;
   dontKnow.disabled = false;
   clearAnswer.hidden = true;
-  clearFlag.hidden = true;
-  answerForm.hidden = !current || subject() === 'flags';
+  answerForm.hidden = !current;
   answerForm.querySelector('[type="submit"]').hidden = false;
-  options.hidden = !current || subject() !== 'flags';
-  options.replaceChildren();
   updateProgress();
   showCard(current, isLearning(), subject() === 'capitals');
   if (!current) {
@@ -356,24 +324,17 @@ function advance() {
     return;
   }
   showInfo();
-  document.getElementById('card-prompt').hidden = subject() !== 'flags';
-  document.getElementById('card-prompt').textContent = t({
-    countries: 'countryPrompt', capitals: 'capitalPrompt', flags: 'flagPrompt',
-  }[subject()]);
-  guess.placeholder = t(subject() === 'countries' ? 'countryPrompt' :
+  document.getElementById('card-prompt').hidden = true;
+  document.getElementById('card-prompt').textContent = '';
+  guess.placeholder = t(subject() === 'flags' ? 'placeholder' : subject() === 'countries' ? 'countryPrompt' :
     current.capitals.length > 1 ? 'allCapitalsPlaceholder' : 'capitalPlaceholder');
   guess.setAttribute('aria-label', guess.placeholder);
   guess.value = '';
   for (const el of answerForm.elements) el.disabled = false;
-  if (subject() === 'flags') {
-    showFlagOptions();
-    options.firstElementChild.focus({ preventScroll: true });
-  } else {
-    guess.focus({ preventScroll: true });
-  }
+  guess.focus({ preventScroll: true });
 }
 
-function rate(rating, chosen = null, revealOnly = false) {
+function rate(rating, revealOnly = false) {
   if (!current || answered) return;
   answered = true;
   turn++;
@@ -383,11 +344,6 @@ function rate(rating, chosen = null, revealOnly = false) {
   }
   for (const el of answerForm.elements) el.disabled = true;
   answerForm.querySelector('[type="submit"]').hidden = true;
-  for (const button of options.children) {
-    button.disabled = true;
-    if (button.dataset.key === current.key) button.classList.add('right-answer');
-    else if (button === chosen) button.classList.add('wrong-answer');
-  }
   feedback.textContent = rating === 'wrong' ? wrongAnswer(revealOnly) : t('answerCorrect');
   feedback.className = revealOnly ? '' : rating === 'wrong' ? 'wrong' : 'correct';
   showInfo(true);
@@ -402,27 +358,28 @@ function rate(rating, chosen = null, revealOnly = false) {
 function start(selectedMode) {
   clearTimeout(reviewTimer);
   mode = selectedMode;
+  document.body.classList.toggle('flags-mode', subject() === 'flags');
+  document.getElementById('flag-board').hidden = mode !== 'challenge-flags';
   current = null;
   turn = 0;
   challengeEvaluated = false;
   menu.close();
   document.getElementById('mode-title').textContent = t(modeNames[mode]);
-  const learningCountries = mode === 'learn-countries';
+  answerForm.classList.toggle('learning-answer', isLearning());
   answerForm.querySelector('[type="submit"]').textContent = t(
-    learningCountries ? 'checkAnswerShort' : isLearning() ? 'checkAnswer' : 'save',
+    isLearning() ? 'checkAnswerShort' : 'save',
   );
-  if (learningCountries) answerForm.append(dontKnow);
+  if (isLearning()) answerForm.append(dontKnow);
   else panel.querySelector('.card-actions').prepend(dontKnow);
   answerForm.querySelector('[type="submit"]').hidden = false;
   panel.querySelector('.card-heading').hidden = true;
   panel.querySelector('.card-actions').hidden = !isLearning();
   document.getElementById('card-progress').hidden = !isLearning();
   clearAnswer.hidden = true;
-  clearFlag.hidden = true;
   settingsButton.hidden = !isLearning();
   panel.hidden = !isLearning();
   if (!isLearning()) {
-    showChallenge(subject(), subject() === 'countries' ? null : showChallengeEditor);
+    showChallenge(subject(), subject() === 'capitals' ? showChallengeEditor : null);
     return;
   }
   status.textContent = t(modeNames[mode]);
@@ -472,8 +429,8 @@ answerForm.addEventListener('submit', event => {
     saveChallengeAnswer(guess.value);
     return;
   }
-  const valid = subject() === 'countries' ? isCorrect(current, guess.value) :
-    allCapitalsAreCorrect(current, guess.value, countries);
+  const valid = subject() === 'capitals' ? allCapitalsAreCorrect(current, guess.value, countries) :
+    isCorrect(current, guess.value);
   rate(valid ? 'correct' : 'wrong');
 });
 next.addEventListener('click', advance);
@@ -486,9 +443,8 @@ startTomorrow.addEventListener('click', () => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && isLearning() && !current && !menu.open && !settingsDialog.open) advance();
 });
-dontKnow.addEventListener('click', () => rate('wrong', null, true));
+dontKnow.addEventListener('click', () => rate('wrong', true));
 clearAnswer.addEventListener('click', clearChallengeAnswer);
-clearFlag.addEventListener('click', clearChallengeAnswer);
 guess.addEventListener('input', updateClearControl);
 easy.addEventListener('click', () => {
   if (!current || !answered || easy.hidden) return;

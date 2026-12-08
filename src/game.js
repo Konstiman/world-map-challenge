@@ -1,7 +1,7 @@
-import { LANG, t, localNames } from './i18n.js?version=7';
-import { normalize, levenshtein, tolerance, allCapitalsAreCorrect } from './answers.js?version=7';
-import { capitalNames, capitalAnswerGroups } from './capitals.js?version=7';
-import { prepareFlagNeighbors } from './flags.js?version=7';
+import { LANG, t, localNames } from './i18n.js?version=11';
+import { normalize, levenshtein, tolerance, allCapitalsAreCorrect } from './answers.js?version=11';
+import { capitalNames, capitalAnswerGroups } from './capitals.js?version=11';
+import { shuffled } from './flags.js?version=11';
 
 const MAP_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json';
 const STORAGE_KEY = 'name-the-countries';
@@ -128,8 +128,13 @@ let cardCountry = null;
 let projection = null;
 let challengeSubject = 'countries';
 let challengeSelection = null;
+const flagBoard = document.getElementById('flag-board');
+const flagGrid = document.getElementById('flag-grid');
+let flagOrder = [];
+let flagFilter = 'all';
 
 function challengeStorageKey() {
+  if (challengeSubject === 'flags') return 'world-map-challenge-flags-v2';
   return challengeSubject === 'countries' ? STORAGE_KEY : `world-map-challenge-${challengeSubject}`;
 }
 
@@ -230,7 +235,7 @@ function load() {
     guesses = new Map(JSON.parse(localStorage.getItem(challengeStorageKey())) || []);
     for (const [key, value] of guesses) {
       if (!byKey.has(key)) guesses.delete(key);
-      else if (typeof value !== 'string' || (challengeSubject === 'flags' && !byKey.has(value))) {
+      else if (typeof value !== 'string') {
         throw new Error('Invalid saved challenge answer');
       }
     }
@@ -292,6 +297,107 @@ function render() {
   resetBtn.hidden = !results;
   restartBtn.hidden = !!results || guesses.size === 0;
   evaluateInlineBtn.hidden = !!results || guesses.size === 0;
+  if (challengeSubject === 'flags') renderFlags();
+}
+
+function buildFlags() {
+  flagOrder = shuffled(countries);
+  flagFilter = 'all';
+  flagGrid.replaceChildren();
+  for (const [i, country] of flagOrder.entries()) {
+    const row = document.createElement('form');
+    row.className = 'flag-card';
+    const number = document.createElement('label');
+    number.htmlFor = `flag-guess-${i}`;
+    number.className = 'flag-number';
+    number.textContent = String(i + 1);
+    const image = document.createElement('img');
+    image.src = `flags/${country.code}.svg`;
+    image.alt = t('flagOption', { n: i + 1 });
+    image.className = 'flag';
+    image.addEventListener('error', () => {
+      const notice = document.getElementById('notice');
+      notice.hidden = false;
+      notice.textContent = t('flagError');
+    });
+    const field = document.createElement('input');
+    field.id = number.htmlFor;
+    field.placeholder = t('placeholder');
+    field.setAttribute('aria-label', `${t('flagOption', { n: i + 1 })}: ${t('placeholder')}`);
+    field.autocomplete = 'off';
+    field.setAttribute('autocorrect', 'off');
+    field.setAttribute('autocapitalize', 'words');
+    field.spellcheck = false;
+    const actions = document.createElement('div');
+    actions.className = 'flag-card-actions';
+    const saveButton = document.createElement('button');
+    saveButton.type = 'submit';
+    saveButton.textContent = t('save');
+    const clearButton = document.createElement('button');
+    clearButton.type = 'button';
+    clearButton.textContent = t('clear');
+    const state = document.createElement('p');
+    state.className = 'flag-state';
+    row.append(number, image, field, actions, state);
+    actions.append(saveButton, clearButton);
+    row.addEventListener('submit', event => {
+      event.preventDefault();
+      if (results) return;
+      const text = field.value.trim();
+      if (text) guesses.set(country.key, text);
+      else guesses.delete(country.key);
+      field.value = text;
+      save();
+      render();
+      const next = flagOrder.slice(i + 1).concat(flagOrder.slice(0, i))
+        .find(c => flagFilter === 'answered' ? guesses.has(c.key) : !guesses.has(c.key));
+      if (next) flagGrid.children[flagOrder.indexOf(next)].querySelector('input').focus();
+    });
+    clearButton.addEventListener('click', () => {
+      if (results) return;
+      guesses.delete(country.key);
+      field.value = '';
+      save();
+      render();
+      if (!row.hidden) field.focus();
+    });
+    flagGrid.append(row);
+  }
+}
+
+function renderFlags() {
+  for (const button of flagBoard.querySelectorAll('[data-flag-filter]')) {
+    const filter = button.dataset.flagFilter;
+    const count = filter === 'all' ? countries.length :
+      filter === 'answered' ? guesses.size : countries.length - guesses.size;
+    button.textContent = `${t(`flags${filter[0].toUpperCase()}${filter.slice(1)}`)} (${count})`;
+    button.setAttribute('aria-pressed', String(flagFilter === filter));
+  }
+  for (const [i, country] of flagOrder.entries()) {
+    const row = flagGrid.children[i];
+    const saved = guesses.get(country.key) || '';
+    const result = results?.get(country.key);
+    row.hidden = flagFilter === 'answered' ? !saved : flagFilter === 'unanswered' ? !!saved : false;
+    row.className = `flag-card ${results ? result || 'missed' : saved ? 'named' : ''}`;
+    const field = row.querySelector('input');
+    if (results || field.dataset.saved !== saved) {
+      field.value = saved;
+      field.dataset.saved = saved;
+    }
+    field.disabled = !!results;
+    row.querySelector('.flag-card-actions').hidden = !!results;
+    row.querySelector('.flag-state').textContent = results ?
+      `${t(result === 'correct' ? 'correct' : result === 'wrong' ? 'wrong' : 'notNamed')} · ${country.display}` :
+      t(saved ? 'flagsAnswered' : 'notNamed');
+  }
+}
+
+for (const button of flagBoard.querySelectorAll('[data-flag-filter]')) {
+  button.addEventListener('click', () => {
+    flagFilter = button.dataset.flagFilter;
+    renderFlags();
+    flagBoard.scrollTop = 0;
+  });
 }
 
 function updateLabelSize() {
@@ -313,6 +419,12 @@ export function showChallenge(subject, onSelection = null) {
   form.hidden = true;
   tooltip.hidden = true;
   challengeSelection?.(null, '', false);
+  flagBoard.hidden = subject !== 'flags';
+  document.body.classList.toggle('flags-mode', subject === 'flags');
+  if (subject === 'flags') {
+    buildFlags();
+    flagBoard.scrollTop = 0;
+  }
   layout();
 }
 
@@ -392,8 +504,8 @@ function evaluate() {
   select(null);
   results = new Map();
   for (const [key, guess] of guesses) {
-    const valid = challengeSubject === 'countries' ? isCorrect(byKey.get(key), guess) :
-      challengeSubject === 'capitals' ? allCapitalsAreCorrect(byKey.get(key), guess, countries) : key === guess;
+    const valid = challengeSubject === 'capitals' ? allCapitalsAreCorrect(byKey.get(key), guess, countries) :
+      isCorrect(byKey.get(key), guess);
     results.set(key, valid ? 'correct' : 'wrong');
   }
   render();
@@ -413,6 +525,8 @@ function showResult() {
   document.getElementById('stat-wrong').textContent = wrong;
   document.getElementById('stat-missed').textContent = total - results.size;
   document.getElementById('accuracy').textContent = t('accuracy', { pct: Math.round(100 * correct / results.size) });
+  resultDialog.querySelector('[value="map"]').textContent = t(challengeSubject === 'flags' ? 'showFlags' : 'showMap');
+  resultDialog.querySelector('[data-i18n="explore"]').hidden = challengeSubject === 'flags';
   const bar = document.getElementById('score-bar');
   bar.style.width = '0';
   resultDialog.showModal();
@@ -425,6 +539,10 @@ function reset() {
   save();
   input.value = '';
   tooltip.hidden = true;
+  if (challengeSubject === 'flags') {
+    buildFlags();
+    flagBoard.scrollTop = 0;
+  }
   select(null);
 }
 
@@ -434,8 +552,7 @@ function showTooltip(event, d) {
   const status = results?.get(d.key);
   let html = `<b>${escapeHtml(d.display)}</b>`;
   if (results && challengeSubject === 'capitals') html += ` — ${escapeHtml(byKey.get(d.key).capitalDisplay.join(' / '))}`;
-  const answer = challengeSubject === 'flags' && guess ? byKey.get(guess).display : guess;
-  if (status === 'wrong') html += ` — ${escapeHtml(t(challengeSubject === 'flags' ? 'youChoseFlag' : 'youWrote', { guess: answer }))}`;
+  if (status === 'wrong') html += ` — ${escapeHtml(t('youWrote', { guess }))}`;
   else if (results && !guess) html += ` — ${t('notNamed')}`;
   tooltip.innerHTML = html;
   tooltip.hidden = false;
@@ -635,7 +752,7 @@ export async function init() {
   try {
     [world, info] = await Promise.all([
       d3.json(MAP_URL, { signal: controller.signal }),
-      d3.json('./countries.json?version=7', { signal: controller.signal }),
+      d3.json('./countries.json?version=11', { signal: controller.signal }),
     ]);
   } finally {
     controller.abort();
@@ -664,7 +781,6 @@ export async function init() {
     });
   }
   byKey = new Map(countries.map(c => [c.key, c]));
-  prepareFlagNeighbors(countries, countryDistance);
 
   countryLayer.selectAll('path')
     .data(features)
@@ -729,7 +845,7 @@ document.getElementById('help').addEventListener('click', () => {
   if (!cardMode) select(null);
   document.getElementById('intro-steps').hidden = cardMode || challengeSubject !== 'countries';
   introDialog.querySelector('.lead').textContent = cardMode ? t('cardHelp') :
-    challengeSubject === 'countries' ? t('introLead') : t('challengeHelp');
+    challengeSubject === 'countries' ? t('introLead') : t(challengeSubject === 'flags' ? 'flagsHelp' : 'challengeHelp');
   introDialog.querySelector('.note').hidden = cardMode && !learningMode;
   introDialog.querySelector('.note').textContent = cardMode ? t('scheduleHelp') : t('introNote');
   introDialog.showModal();
