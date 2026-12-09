@@ -369,7 +369,7 @@ function start(selectedMode) {
   answerForm.querySelector('[type="submit"]').textContent = t(
     isLearning() ? 'checkAnswerShort' : 'save',
   );
-  if (isLearning()) answerForm.append(dontKnow);
+  if (isLearning()) answerForm.querySelector('[type="submit"]').before(dontKnow);
   else panel.querySelector('.card-actions').prepend(dontKnow);
   answerForm.querySelector('[type="submit"]').hidden = false;
   panel.querySelector('.card-heading').hidden = true;
